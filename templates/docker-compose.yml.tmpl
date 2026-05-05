@@ -18,7 +18,7 @@ services:
     volumes:
       - {{LOGS_VOLUME}}:/app/logs
     healthcheck:
-      test:         ["CMD", "wget", "-qO-", "http://localhost:{{APP_PORT}}/healthz"]
+      test:         ["CMD", "wget", "-qO-", "http://127.0.0.1:{{APP_PORT}}/healthz"]
       interval:     10s
       timeout:      5s
       retries:      5
