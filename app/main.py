@@ -10,12 +10,12 @@ import os
 import time
 import random
 import threading
-from http.sevrver import HTTPServer, BaseHTTPRequestHandler
+from http.server import HTTPServer, BaseHTTPRequestHandler
 import json
 
-MODE = os.environ("MODE", "stable").lower()
-APP_VERSION = os.environ("APP_VERSION", "1.0.0")
-APP_PORT = int(os.environ.get("APP_PORT", 8000))
+MODE = os.environ.get("MODE", "stable").lower()
+APP_VERSION = os.environ.get("APP_VERSION", "1.0.0")
+APP_PORT = int(os.environ.get("APP_PORT", 3000))
 
 START_TIME = time.time()
 
@@ -25,10 +25,8 @@ _error_rate = 0.0
 _slow_duration = 0
 
 
-def_apply_chaos():
-    """
-    Returns (send_error, sleep_seconds). Onlyactive in canary mode.
-    """
+def apply_chaos():
+    """Returns (send_error, sleep_seconds). Onlyactive in canary mode."""
     if MODE != "canary":
         return False, 0.0
     with _chaos_lock:
@@ -146,4 +144,3 @@ if __name__ == "__main__":
     server = HTTPServer(("0.0.0.0", APP_PORT), Handler)
     print(f"[swiftdeploy] mode={MODE} version={APP_VERSION} port={APP_PORT}", flush=True)
     server.serve_forever()
-    
