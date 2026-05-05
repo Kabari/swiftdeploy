@@ -28,7 +28,7 @@ die()     { error "$*"; exit 1; }
 # ── YAML field parser ─────────────────────────────────────────────────────────
 yaml_get() {
     local key="$1"
-    python3 - "$MANIFEST" "$key" <<'EOF'
+    python - "$MANIFEST" "$key" <<'EOF'
 import sys, yaml
 with open(sys.argv[1]) as f:
     data = yaml.safe_load(f)
@@ -118,11 +118,11 @@ cmd_validate() {
 
     # Check 1: manifest.yaml exists and is valid YAML
     run_check "manifest.yaml exists and is valid YAML" \
-        python3 -c "import yaml; yaml.safe_load(open('${MANIFEST}'))"
+        python -c "import yaml; yaml.safe_load(open('${MANIFEST}'))"
 
     # Check 2: All required fields present and non-empty
     run_check "All required manifest fields are present" \
-        python3 -c "
+        python -c "
 import yaml, sys
 with open('${MANIFEST}') as f:
     d = yaml.safe_load(f)
@@ -186,7 +186,7 @@ cmd_deploy() {
             echo ""
             success "Stack is healthy! (${elapsed}s)"
             echo ""
-            curl -s "${url}" | python3 -m json.tool
+            curl -s "${url}" | python -m json.tool
             echo ""
             success "Deployment complete. Access: http://localhost:${NGINX_PORT}"
             return 0
@@ -220,7 +220,7 @@ cmd_promote() {
     info "Promoting: ${current} → ${target}"
 
     # Step 1: Update mode in manifest.yaml in-place
-    python3 - "$MANIFEST" "$target" <<'EOF'
+    python - "$MANIFEST" "$target" <<'EOF'
 import sys, yaml
 manifest_path = sys.argv[1]
 new_mode      = sys.argv[2]
@@ -264,12 +264,12 @@ EOF
         response=$(curl -sf "${url}" 2>/dev/null || true)
         if [[ -n "$response" ]]; then
             local live_mode
-            live_mode=$(echo "$response" | python3 -c \
+            live_mode=$(echo "$response" | python -c \
                 "import sys,json; print(json.load(sys.stdin).get('mode','unknown'))")
             if [[ "$live_mode" == "$target" ]]; then
                 echo ""
                 success "Mode confirmed: ${live_mode}"
-                echo "$response" | python3 -m json.tool
+                echo "$response" | python -m json.tool
                 return 0
             fi
         fi
